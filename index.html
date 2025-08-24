@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grid Paint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #0d1117;
+            color: #f0f6fc;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+        }
+        
+        .strength-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .color-preview {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .color-sample {
+            width: 20px;
+            height: 20px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        .color-sample.selected {
+            border: 3px solid #f0f6fc;
+            border-radius: 3px;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(52, 20px);
+            grid-template-rows: repeat(7, 20px);
+            gap: 5px;
+            width: fit-content;
+        }
+        
+        .grid-box {
+            width: 20px;
+            height: 20px;
+            background-color: #21262d;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: none !important;
+            opacity: 0.74;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+        }
+        
+        .strength-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .strength-select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        
+        .color-preview {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .color-sample {
+            width: 20px;
+            height: 20px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        .color-sample.selected {
+            border: 3px solid #000;
+            border-radius: 3px;
+        }
+        
+        .color-sample.level-1 { background-color: #9be9a8; }
+        .color-sample.level-6 { background-color: #40c463; }
+        .color-sample.level-15 { background-color: #30a14e; }
+        .color-sample.level-18 { background-color: #216e39; }
+        
+        .randomize-section {
+            margin-top: 10px;
+        }
+        
+        .randomize-btn {
+            padding: 8px 16px;
+            background-color: #1f883d;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .randomize-btn:hover {
+            background-color: #1a7f37;
+        }
+        
+        .generate-section {
+            margin-top: 20px;
+        }
+        
+        .generate-btn {
+            padding: 10px 20px;
+            background-color: #1f6feb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .generate-btn:hover {
+            background-color: #1a66e4;
+        }
+        
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #f0f6fc;
+            display: none;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            color: #f0f6fc;
+        }
+        
+        .instructions {
+            margin-bottom: 20px;
+            color: #8d96a0;
+        }
+        
+        .randomize-btn:hover {
+            background-color: #5936a3;
+        }
+        
+        .generate-section {
+            margin-top: 20px;
+        }
+        
+        .generate-btn {
+            padding: 10px 20px;
+            background-color: #0969da;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .generate-btn:hover {
+            background-color: #0860ca;
+        }
+        
+        .output {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f6f8fa;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        /* GitHub-style contribution graph colors */
+        .grid-box.level-1 { background-color: #9be9a8; }
+        .grid-box.level-2 { background-color: #9be9a8; }
+        .grid-box.level-3 { background-color: #9be9a8; }
+        .grid-box.level-4 { background-color: #9be9a8; }
+        .grid-box.level-5 { background-color: #9be9a8; }
+        .grid-box.level-6 { background-color: #40c463; }
+        .grid-box.level-7 { background-color: #40c463; }
+        .grid-box.level-8 { background-color: #40c463; }
+        .grid-box.level-9 { background-color: #40c463; }
+        .grid-box.level-10 { background-color: #40c463; }
+        .grid-box.level-11 { background-color: #40c463; }
+        .grid-box.level-12 { background-color: #40c463; }
+        .grid-box.level-13 { background-color: #40c463; }
+        .grid-box.level-14 { background-color: #40c463; }
+        .grid-box.level-15 { background-color: #30a14e; }
+        .grid-box.level-16 { background-color: #30a14e; }
+        .grid-box.level-17 { background-color: #30a14e; }
+        .grid-box.level-18 { background-color: #216e39; }
+        .grid-box.level-19 { background-color: #216e39; }
+        .grid-box.level-20 { background-color: #216e39; }
+        
+        h1 {
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            margin-bottom: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Grid Paint</h1>
+    <div class="instructions">Select strength and click boxes to paint with different green intensities. Click again to clear.</div>
+    
+    <div class="controls">
+        <div class="strength-selector">
+            <label>Intensity:</label>
+            <div class="color-preview">
+                <div class="color-sample level-1" data-value="1" title="Level 1-5"></div>
+                <div class="color-sample level-6" data-value="6" title="Level 6-14"></div>
+                <div class="color-sample level-15" data-value="15" title="Level 15-17"></div>
+                <div class="color-sample level-18" data-value="18" title="Level 18-20"></div>
+            </div>
+        </div>
+        <div class="randomize-section">
+            <button id="randomizeBtn" class="randomize-btn">Randomize</button>
+        </div>
+    </div>
+    
+    <div class="grid-container" id="gridContainer">
+    </div>
+    
+    <div class="generate-section">
+        <button id="generateBtn" class="generate-btn">Generate</button>
+        <div id="status" class="status"></div>
+    </div>
+    
+    <script>
+        const gridContainer = document.getElementById('gridContainer');
+        const rows = 7;
+        const cols = 52;
+        let selectedStrength = 18; // Default to darkest
+        
+        function updateGrid() {
+            // Clear existing grid
+            gridContainer.innerHTML = '';
+            
+            // Calculate days passed this week (Sunday = 1, Saturday = 7)
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            const daysPassedThisWeek = dayOfWeek + 1; // Sunday = 1, Monday = 2, etc.
+            
+            // Create grid boxes
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const box = document.createElement('div');
+                    
+                    // For the last column, only create clickable boxes for days that have passed
+                    if (col === cols - 1 && row >= daysPassedThisWeek) {
+                        box.className = 'grid-box';
+                        box.style.visibility = 'hidden';
+                    } else {
+                        box.className = 'grid-box';
+                        box.dataset.value = '0'; // Initialize with value 0
+                        box.addEventListener('click', function() {
+                            const currentValue = parseInt(this.dataset.value) || 0;
+                            
+                            if (currentValue === 0) {
+                                // Set to selected strength
+                                this.dataset.value = selectedStrength;
+                                this.className = `grid-box level-${selectedStrength}`;
+                            } else {
+                                // Clear the box
+                                this.dataset.value = '0';
+                                this.className = 'grid-box';
+                            }
+                        });
+                    }
+                    
+                    gridContainer.appendChild(box);
+                }
+            }
+        }
+        
+        // Initial grid creation
+        updateGrid();
+        
+        // Add click handlers for color samples
+        document.querySelectorAll('.color-sample').forEach(sample => {
+            sample.addEventListener('click', function() {
+                // Remove selected class from all samples
+                document.querySelectorAll('.color-sample').forEach(s => s.classList.remove('selected'));
+                // Add selected class to clicked sample
+                this.classList.add('selected');
+                // Update selected strength
+                selectedStrength = parseInt(this.dataset.value);
+            });
+        });
+        
+        // Set default selection
+        document.querySelector('.color-sample[data-value="18"]').classList.add('selected');
+        
+        // Randomize button functionality
+        document.getElementById('randomizeBtn').addEventListener('click', function() {
+            const allBoxes = document.querySelectorAll('.grid-box:not([style*="visibility: hidden"])');
+            const intensityLevels = [1, 6, 15, 18]; // Available intensity levels
+            const maxIntensity = Math.max(...intensityLevels);
+            
+            allBoxes.forEach(box => {
+                // Random value between 1 and maxIntensity
+                const randomValue = Math.floor(Math.random() * maxIntensity) + 1;
+                
+                // Set the value and corresponding CSS class
+                box.dataset.value = randomValue;
+                box.className = `grid-box level-${randomValue}`;
+            });
+        });
+        
+        // Generate button functionality
+        document.getElementById('generateBtn').addEventListener('click', async function() {
+            const result = {};
+            const allBoxes = document.querySelectorAll('.grid-box');
+            
+            // Today's date should be the last visible box in the final column
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0=Sunday, 1=Monday, etc.
+            const daysPassedThisWeek = dayOfWeek + 1; // Number of days that have passed
+            const todayRow = dayOfWeek; // Today's row position
+            const todayCol = cols - 1; // Last column
+            
+            // Map each box to its corresponding date
+            for (let col = 0; col < cols; col++) {
+                for (let row = 0; row < rows; row++) {
+                    const boxIndex = row * cols + col; // CSS Grid flows row-by-row
+                    const box = allBoxes[boxIndex];
+                    
+                    // Skip if box doesn't exist or is hidden
+                    if (!box || box.style.visibility === 'hidden') continue;
+                    
+                    // Calculate days difference from today's position
+                    const weeksDiff = todayCol - col;
+                    const daysDiff = todayRow - row;
+                    const totalDaysDiff = weeksDiff * 7 + daysDiff;
+                    
+                    // Calculate the date for this box
+                    const boxDate = new Date(today);
+                    boxDate.setDate(today.getDate() - totalDaysDiff);
+                    
+                    const intensity = parseInt(box.dataset.value) || 0;
+                    
+                    if (intensity > 0) {
+                        // Use local date formatting to avoid timezone issues
+                        const year = boxDate.getFullYear();
+                        const month = String(boxDate.getMonth() + 1).padStart(2, '0');
+                        const day = String(boxDate.getDate()).padStart(2, '0');
+                        const dateStr = `${year}-${month}-${day}`;
+                        result[dateStr] = intensity;
+                    }
+                }
+            }
+            
+            // Send to server
+            const statusDiv = document.getElementById('status');
+            try {
+                statusDiv.style.display = 'block';
+                statusDiv.textContent = 'Sending data to server...';
+                
+                const response = await fetch('/graph', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(result)
+                });
+                
+                if (response.ok) {
+                    const responseData = await response.json();
+                    statusDiv.textContent = responseData.message || 'Generating git project, check inside repo directory for generated project';
+                } else {
+                    statusDiv.textContent = 'Failed to send graph data';
+                }
+            } catch (error) {
+                statusDiv.textContent = 'Error sending graph data: ' + error.message;
+            }
+        });
+        
+        // Update grid at midnight each day
+        function scheduleNextUpdate() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0); // Next midnight
+            const msUntilMidnight = midnight.getTime() - now.getTime();
+            
+            setTimeout(() => {
+                updateGrid();
+                // Schedule the next update for the following midnight
+                setInterval(updateGrid, 24 * 60 * 60 * 1000); // 24 hours
+            }, msUntilMidnight);
+        }
+        
+        scheduleNextUpdate();
+    </script>
+</body>
+</html>
